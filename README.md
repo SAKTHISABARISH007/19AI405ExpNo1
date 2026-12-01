@@ -44,48 +44,64 @@
 ## Program:
 ```
 import random
-class MedicinePrescribingAgent:
-    def __init__(self):
-        self.rooms = {
-            "Room 1": random.uniform(97.0, 102.5),
-            "Room 2": random.uniform(97.0, 102.5)
-        }
-        self.performance = 0
-        self.current_room = random.choice(list(self.rooms.keys()))
-    def sense(self):
-        """Sense current room and patient's temperature."""
-        temperature = self.rooms[self.current_room]
-        print(f"\nAgent is in {self.current_room}")
-        print(f"Patient Temperature: {temperature:.1f}°F")
-        return temperature
-    def prescribe_medicine(self, temperature):
-        """Treat patient if temperature is above 98.5°F."""
-        if temperature > 98.5:
-            print("Patient has fever.")
-            print("Medicine Prescribed.")
-            self.performance += 1
+import time
+
+class HealthMonitoringAgent:
+    def __init__(self, patient_data, sensors, actuators):
+        self.patient_data = patient_data
+        self.sensors = sensors
+        self.actuators = actuators
+        print(f"Monitoring health for patient: {self.patient_data['name']}")
+    def monitor_health(self):
+
+        while True:
+            current_health_state = self.sensors.get_health_state()
+            action = self.choose_action(current_health_state)
+
+            print("Current Health State:", current_health_state)
+            self.actuators.perform_action(action)
+
+            if action == "No specific action needed":
+                print("Patient is stable. Monitoring stopped.")
+                break
+
+            time.sleep(1)  # wait for 1 second before next reading
+
+    def choose_action(self, current_health_state):
+        if current_health_state['heart_rate'] > 120:
+            return "Alert healthcare provider: High heart rate detected"
+        elif current_health_state['blood_pressure'] > 140:
+            return "Alert healthcare provider: High blood pressure detected"
+        elif current_health_state['temperature'] > 38:
+            return "Recommend rest and monitor temperature"
         else:
-            print("Patient is healthy.")
-            print("No medicine required.")
-    def move(self):
-        """Move to the other room."""
-        previous_room = self.current_room
-        self.current_room = "Room 2" if self.current_room == "Room 1" else "Room 1"
-        print(f"\nMoving from {previous_room} to {self.current_room}")
-        self.performance -= 1
-    def run(self):
-        print("=== Medicine Prescribing Agent ===")
-        temperature = self.sense()
-        self.prescribe_medicine(temperature)
-        self.move()
-        temperature = self.sense()
-        self.prescribe_medicine(temperature)
-        print("\nFinal Performance:", self.performance)
-agent = MedicinePrescribingAgent()
-agent.run()
+            return "No specific action needed"
+
+class HealthSensors:
+    def get_health_state(self):
+        return {
+            'heart_rate': random.randint(60, 150),
+            'blood_pressure': random.randint(90, 160),
+            'temperature': round(random.uniform(36.0, 38.5), 1)
+        }
+
+class HealthActuators:
+    def perform_action(self, action):
+        print("Action:", action)
+
+if __name__ == "__main__":
+    patient_data = {'patient_id': 123, 'name': 'John Doe', 'age': 35}
+
+    sensors = HealthSensors()
+    actuators = HealthActuators()
+
+    agent = HealthMonitoringAgent(patient_data, sensors, actuators)
+    agent.monitor_health()
+
 ```
 ## Output:
-<img width="457" height="427" alt="image" src="https://github.com/user-attachments/assets/0a4d0667-0ac6-4001-9a0e-8ada3b945458" />
+<img width="915" height="435" alt="image" src="https://github.com/user-attachments/assets/27d620ea-351b-4803-b531-52e068905cce" />
+
 
 ## Result:
 Thus, The code to find the PEAS description for the given AI problem has executed successfully.
